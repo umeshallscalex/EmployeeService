@@ -6,13 +6,30 @@ import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
-@Service
+@Entity
 public class Employee {
 
-
+    @Id
     int empId;
     String empName;
-    Department department;
+    int departmentID;
+    Double salary;
+
+    public void setSalary(Double salary) {
+        this.salary = salary;
+    }
+
+    public Double getSalary() {
+        return salary;
+    }
+
+    public void setDepartmentID(int departmentID) {
+        this.departmentID = departmentID;
+    }
+
+    public int getDepartmentID() {
+        return departmentID;
+    }
 
     public int getEmpId() {
         return empId;
