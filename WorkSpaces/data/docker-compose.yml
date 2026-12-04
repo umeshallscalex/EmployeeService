@@ -14,7 +14,7 @@ services:
       retries: 10
 
   app:
-    image: umeshallscalex/employee-service:v1.0.0 
+    image: umeshallscalex/employee-service:v1.0.0
     depends_on:
       db:
         condition: service_healthy
@@ -24,6 +24,16 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-root}
     ports:
       - "8086:8080"
+
+  frontend:
+    image: umeshallscalex/angularappservice-frontend:v1.0.0
+    depends_on:
+      - app
+    environment:
+      BACKEND_URL: http://app:8080
+      PORT: 4000
+    ports:
+      - "4200:4000"
 
 volumes:
   employee-service-data:
