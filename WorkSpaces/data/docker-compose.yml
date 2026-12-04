@@ -26,7 +26,7 @@ services:
       - "8086:8080"
 
   frontend:
-    image: umeshallscalex/angularappservice-frontend:v1.0.0
+    image: umeshallscalex/angularappservice-frontend:v1.0.1
     depends_on:
       - app
     environment:
