@@ -30,3 +30,19 @@ docker compose up -d --no-build
 Stop the containers with `docker compose down`. To also delete the persisted database data, run `docker compose down -v`.
 
 Hibernate updates the entity tables on startup. Tests use an in-memory H2 database.
+
+## Department and employee API errors
+
+Department and employee endpoints return a consistent JSON error body for invalid requests,
+missing resources, and data conflicts:
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "The request is invalid.",
+  "path": "/EmployeeService/deleteEmpDetails/not-a-number"
+}
+```
+
+Invalid requests return `400`, missing resources return `404`, and data conflicts return `409`.
