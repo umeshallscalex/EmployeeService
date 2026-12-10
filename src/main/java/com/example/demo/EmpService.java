@@ -1,7 +1,6 @@
 package com.example.demo;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +22,8 @@ public class EmpService {
         return getAllEmployees();
     }
 
-    public List<Employee> deleteEmpDetails(@PathVariable int empId) {
+    public List<Employee> deleteEmpDetails(int empId) {
         empRepository.deleteById(empId);
         return getAllEmployees();
     }
 }
-

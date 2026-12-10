@@ -37,5 +37,10 @@ public class EmployeeController {
     public List<Employee> deleteEmpDetails(@PathVariable int empId) {
         return empService.deleteEmpDetails(empId);
     }
+
+    @DeleteMapping("/deleteEmpDetails")
+    public List<Employee> deleteEmpDetailsByRequestParam(@RequestParam("empId") int empId) {
+        return empService.deleteEmpDetails(empId);
+    }
     
 }
