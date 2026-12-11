@@ -11,6 +11,22 @@ docker compose up --build -d
 
 Compose creates the `employee_service` database, waits for it to be ready, and starts the app. The app is available at `http://localhost:8086/EmployeeService`. PostgreSQL data persists in the `postgres_data` volume and is available from the host on port `5434` (override with `PG_HOST_PORT`).
 
+### Connect to the database
+
+Connect from your host with `psql` (use the password set as `DB_PASSWORD` in `.env`):
+
+```sh
+psql -h localhost -p 5434 -U postgres -d employee_service
+```
+
+Alternatively, open a `psql` prompt inside the database container:
+
+```sh
+docker compose exec db psql -U postgres -d employee_service
+```
+
+At the `psql` prompt, list tables with `\dt` (or `\dt *.*` to include other schemas). The database can be created before the app has started successfully, so an empty table list may mean the app has not created its tables yet. Check the app startup logs with `docker compose logs app`; the app uses Hibernate to update entity tables on startup. Inside the Compose network, the app connects to PostgreSQL at `db:5432`; from the host, use `localhost:5434`.
+
 ### Publish a multi-platform app image
 
 Set `IMAGE_NAME` in `.env` to a registry path you can publish to, such as `ghcr.io/<your-account>/employee-service:latest`, then authenticate to that registry and publish:
