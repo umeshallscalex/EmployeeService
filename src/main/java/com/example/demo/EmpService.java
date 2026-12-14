@@ -1,6 +1,8 @@
 package com.example.demo;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.ArrayList;
@@ -18,6 +20,10 @@ public class EmpService {
         return new ArrayList<>(empRepository.findAll());
     }
 
+    public Page<Employee> getEmployees(Pageable pageable) {
+        return empRepository.findAll(pageable);
+    }
+
     public List<Employee> saveEmployee(Employee employee) {
         empRepository.save(employee);
         return getAllEmployees();
@@ -28,4 +34,3 @@ public class EmpService {
         return getAllEmployees();
     }
 }
-

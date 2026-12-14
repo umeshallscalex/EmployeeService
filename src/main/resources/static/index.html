@@ -464,6 +464,21 @@
     const tabs = [studentTab, employeeTab, departmentTab, employeeDetailsTab];
     let editingEmployeeId = null;
     let departmentsLoaded = false;
+    let csrfToken;
+
+    async function secureFetch(url, options = {}) {
+        if (!csrfToken) {
+            const response = await fetch(`${apiUrl}/api/auth/csrf`);
+            if (!response.ok) {
+                throw new Error(`Could not initialize request security (HTTP ${response.status}).`);
+            }
+            csrfToken = (await response.json()).token;
+        }
+        return fetch(url, {
+            ...options,
+            headers: { ...options.headers, "X-XSRF-TOKEN": csrfToken }
+        });
+    }
 
     async function updateAccountActions() {
         const response = await fetch(`${apiUrl}/api/auth/session`);
@@ -471,16 +486,18 @@
             throw new Error(`Could not load login status (HTTP ${response.status}).`);
         }
         const session = await response.json();
-        if (session.authenticated) {
-            loginLink.hidden = true;
-            logoutButton.hidden = false;
+        if (!session.authenticated) {
+            window.location.assign(`${apiUrl}/login.html`);
+            return;
         }
+        loginLink.hidden = true;
+        logoutButton.hidden = false;
     }
 
     logoutButton.addEventListener("click", async () => {
         logoutButton.disabled = true;
         try {
-            const response = await fetch(`${apiUrl}/api/auth/logout`, { method: "POST" });
+            const response = await secureFetch(`${apiUrl}/api/auth/logout`, { method: "POST" });
             if (!response.ok) {
                 throw new Error(`Could not log out (HTTP ${response.status}).`);
             }
@@ -553,7 +570,7 @@
         button.disabled = true;
 
         try {
-            const response = await fetch(`${apiUrl}/deleteEmpDetails/${encodeURIComponent(empId)}`, {
+            const response = await secureFetch(`${apiUrl}/deleteEmpDetails/${encodeURIComponent(empId)}`, {
                 method: "DELETE"
             });
             if (!response.ok) {
@@ -739,7 +756,7 @@
         };
 
         try {
-            const response = await fetch(`${departmentsUrl}/add`, {
+            const response = await secureFetch(`${departmentsUrl}/add`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(department)
@@ -780,7 +797,7 @@
         };
 
         try {
-            const response = await fetch(`${studentsUrl}/add`, {
+            const response = await secureFetch(`${studentsUrl}/add`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(student)
@@ -818,7 +835,7 @@
         const isEditing = editingEmployeeId !== null;
 
         try {
-            const response = await fetch(`${apiUrl}/${isEditing ? "updateEmpDetails" : "addEmpDetails"}`, {
+            const response = await secureFetch(`${apiUrl}/${isEditing ? "updateEmpDetails" : "addEmpDetails"}`, {
                 method: isEditing ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(employee)

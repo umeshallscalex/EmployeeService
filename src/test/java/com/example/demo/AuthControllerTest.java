@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -60,6 +61,7 @@ class AuthControllerTest {
                 "password", password));
 
         mockMvc.perform(post("/api/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials))
                 .andExpect(status().isCreated())
@@ -70,6 +72,7 @@ class AuthControllerTest {
         assertTrue(passwordEncoder.matches(password, storedUser.getPasswordHash()));
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials))
                 .andExpect(status().isOk())
@@ -83,7 +86,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.authenticated").value(true))
                 .andExpect(jsonPath("$.username").value(username));
 
-        mockMvc.perform(post("/api/auth/logout").session(session))
+        mockMvc.perform(post("/api/auth/logout").with(csrf()).session(session))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/auth/session"))
                 .andExpect(status().isOk())
@@ -93,9 +96,27 @@ class AuthControllerTest {
                 "username", username,
                 "password", "wrongPass123"));
         mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(wrongPassword))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid username or password."));
+    }
+
+    @Test
+    void applicationApiRequiresAuthenticationAndStateChangingRequestsRequireCsrf() throws Exception {
+        mockMvc.perform(get("/getEmpDetails"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"someone\",\"password\":\"safePass123\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"someone\",\"password\":\"safePass123\"}"))
+                .andExpect(status().isCreated());
     }
 }

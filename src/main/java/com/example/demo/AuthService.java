@@ -38,16 +38,6 @@ public class AuthService {
         return normalizedUsername;
     }
 
-    @Transactional(readOnly = true)
-    public boolean authenticate(String username, String password) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            return false;
-        }
-        return appUserRepository.findByUsername(normalizeUsername(username))
-                .map(user -> passwordEncoder.matches(password, user.getPasswordHash()))
-                .orElse(false);
-    }
-
     private String normalizeUsername(String username) {
         return username.trim().toLowerCase(Locale.ROOT);
     }
