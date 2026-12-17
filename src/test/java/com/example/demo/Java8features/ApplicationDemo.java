@@ -9,6 +9,7 @@ public class ApplicationDemo {
         FunctionalDemo d2=(msg)-> System.out.println("Message: " + msg);
 
         d2.display("Hello, World!");
+
     }
 
 

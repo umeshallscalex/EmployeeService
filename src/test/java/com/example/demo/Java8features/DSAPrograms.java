@@ -1,5 +1,8 @@
 package com.example.demo.Java8features;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DSAPrograms {
 
     public static void main(String[] args) {
@@ -42,6 +45,12 @@ public class DSAPrograms {
             System.out.print(num + " ");
         }
         System.out.println();
+
+
+           Parent p =new Child();
+           List al = new ArrayList();
+            p.myshow();
+
 
     }
 
