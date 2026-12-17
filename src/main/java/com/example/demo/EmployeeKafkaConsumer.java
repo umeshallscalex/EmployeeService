@@ -9,11 +9,17 @@ import org.springframework.stereotype.Component;
 public class EmployeeKafkaConsumer {
 
     private static final Logger logger = LoggerFactory.getLogger(EmployeeKafkaConsumer.class);
+    private final EmployeeMongoRepository employeeMongoRepository;
+
+    public EmployeeKafkaConsumer(EmployeeMongoRepository employeeMongoRepository) {
+        this.employeeMongoRepository = employeeMongoRepository;
+    }
 
     @KafkaListener(
             topics = "${app.kafka.employee-topic}",
             groupId = "${spring.kafka.consumer.group-id}")
     public void consume(Employee employee) {
-        logger.info("Consumed employee from Kafka: {}", employee);
+        EmployeeDocument savedEmployee = employeeMongoRepository.save(EmployeeDocument.from(employee));
+        logger.info("Saved employee consumed from Kafka to MongoDB: {}", savedEmployee);
     }
 }
